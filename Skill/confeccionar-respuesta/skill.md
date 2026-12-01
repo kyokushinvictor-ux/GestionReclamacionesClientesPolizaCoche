@@ -1,0 +1,66 @@
+---
+name:          confeccionar-respuesta
+description:   Instrucciones para confeccionar la respuesta a una reclamación usando Amazon Bedrock con Claude Sonnet
+---
+
+# Cómo confeccionar la respuesta a una reclamación
+
+Vas a usar **Amazon Bedrock** con el modelo **Claude Sonnet**.
+NO REDACTES LA RESPUESTA POR TU CUENTA!
+
+## Antes de empezar
+
+Necesitas tener disponibles los siguientes datos, obtenidos por los skills anteriores:
+- El texto original de la reclamación (en `/tmp/reclamacion.txt`).
+- Los datos extraídos del cliente (nombre, email, etc.).
+- El nivel de enfado medido (`bajo`, `medio` o `alto`).
+
+## Comando que debes ejecutar:
+
+1. Guarda el prompt en el fichero `/tmp/prompt-respuesta.json` con este contenido, sustituyendo los valores entre `<>`:
+
+```bash
+$ cat > /tmp/prompt-respuesta.json << 'EOF'
+{
+  "anthropic_version": "bedrock-2023-05-31",
+  "max_tokens": 1024,
+  "messages": [
+    {
+      "role": "user",
+      "content": "Eres un agente de atención al cliente profesional y empático. Debes redactar una respuesta formal a la siguiente reclamación.\n\nDatos del cliente:\n- Nombre: <NOMBRE>\n- Nivel de enfado: <NIVEL_ENFADO>\n\nTexto de la reclamación:\n<TEXTO_RECLAMACION>\n\nInstrucciones para redactar la respuesta:\n- Saluda al cliente por su nombre.\n- Muestra empatía acorde al nivel de enfado: si es alto, muestra más comprensión y disculpas; si es medio, un tono conciliador; si es bajo, un tono amable y directo.\n- Confirma que has recibido su reclamación y que se va a gestionar.\n- Cierra con una despedida profesional.\n- El idioma de la respuesta debe ser el mismo que el de la reclamación."
+    }
+  ]
+}
+EOF
+```
+
+2. Ejecuta el comando de invocación del modelo usando el cliente de aws, que tienes instalado en tu entorno.
+
+```bash
+$ aws bedrock-runtime invoke-model \
+  --region eu-west-1 \
+  --model-id anthropic.claude-sonnet-4-5 \
+  --body file:///tmp/prompt-respuesta.json \
+  --cli-binary-format raw-in-base64-out \
+  /tmp/respuesta-raw.json && \
+  cat /tmp/respuesta-raw.json | python3 -c "import sys,json; print(json.load(sys.stdin)['content'][0]['text'])" \
+  > /tmp/respuesta.txt && cat /tmp/respuesta.txt
+```
+
+## Salida del comando
+
+El comando dejará la respuesta redactada en `/tmp/respuesta.txt` y la mostrará por pantalla.
+
+## Cómo debes ajustar el tono según el nivel de enfado
+
+| Nivel de enfado | Tono de la respuesta                                                        |
+|-----------------|-----------------------------------------------------------------------------|
+| `bajo`          | Amable y directo. Breve agradecimiento por contactar.                      |
+| `medio`         | Conciliador. Reconoce las molestias y ofrece solución.                     |
+| `alto`          | Muy empático. Disculpas explícitas, compromiso claro de resolución urgente. |
+
+## Caso que se produzca un error al confeccionar la respuesta
+
+Si el comando te devuelve un error:
+- NO REDACTES LA RESPUESTA POR TU CUENTA
+- Guarda en tu memoria que hemos tenido un error al invocar Bedrock, para luego generar un informe.
