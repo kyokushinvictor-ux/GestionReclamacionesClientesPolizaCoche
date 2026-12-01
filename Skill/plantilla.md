@@ -5,6 +5,8 @@
 ##### Encabezado2
 ###### Encabezado2
 
+---
+
 # Marcadores de texto 
 **Texto en negrita**
 
