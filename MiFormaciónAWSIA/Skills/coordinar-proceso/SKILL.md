@@ -20,41 +20,63 @@ Usa el skill `obtener-mensajes`.
 
 ---
 
-## Paso 2 — Extraer los datos del cliente
+## Paso 2 — Traducir el mensaje si está en otro idioma
+
+Usa el skill `traducir`.
+
+- Detecta el idioma del contenido de `mensaje.txt`.
+- Si el idioma **no es español**, tradúcelo al español y guarda la traducción en `/tmp/ID/mensaje_es.txt`.
+- Guarda en memoria el **idioma original** del mensaje, ya que la respuesta final deberá estar en ese mismo idioma.
+- Si el mensaje ya está en español, omite este paso y continúa con el siguiente.
+
+---
+
+## Paso 3 — Extraer los datos del cliente
 
 Usa el skill `extraer-datos`.
 
-- Aplícalo sobre el contenido de `mensaje.txt` (si existe).
+- Aplícalo sobre `mensaje_es.txt` si se tradujo, o sobre `mensaje.txt` si ya estaba en español.
 - Obtén los datos identificativos: nombre, email, teléfono, DNI/NIF, matrícula, dirección, etc.
 - Si no hay `mensaje.txt` (solo audio o imagen), toma los datos disponibles de `meta.json`.
 
 ---
 
-## Paso 3 — Medir el nivel de enfado
+## Paso 4 — Medir el nivel de enfado
 
 Usa el skill `medir-enfado`.
 
-- Aplícalo sobre el contenido de `mensaje.txt`.
+- Aplícalo sobre `mensaje_es.txt` si se tradujo, o sobre `mensaje.txt` si ya estaba en español.
 - Obtén el nivel de enfado: `bajo`, `medio` o `alto`.
 - Si no hay `mensaje.txt`, asigna el nivel `medio` por defecto.
 
 ---
 
-## Paso 4 — Confeccionar la respuesta
+## Paso 5 — Confeccionar la respuesta
 
 Usa el skill `confeccionar-respuesta`.
 
-- Pásale el texto de la reclamación, los datos del cliente del paso 2 y el nivel de enfado del paso 3.
-- La respuesta quedará guardada en `/tmp/respuesta.txt`.
+- Pásale el texto de la reclamación, los datos del cliente del paso 3 y el nivel de enfado del paso 4.
+- Indica el idioma original del mensaje (guardado en el paso 2) para que la respuesta se redacte en ese idioma.
+- La respuesta quedará guardada en `/tmp/ID/respuesta.txt`.
 - **No continúes si la generación de la respuesta falla.**
 
 ---
 
-## Paso 5 — Guardar la respuesta en S3
+## Paso 6 — Verificar el idioma de la respuesta y traducirla si es necesario
+
+Usa el skill `traducir`.
+
+- Detecta el idioma de `/tmp/ID/respuesta.txt`.
+- Si **no está en el idioma original** del cliente (guardado en el paso 2), tradúcela a ese idioma y sobreescribe `/tmp/ID/respuesta.txt` con la versión traducida.
+- Si ya está en el idioma correcto, omite este paso y continúa.
+
+---
+
+## Paso 7 — Guardar la respuesta en S3
 
 Usa el skill `guardar-respuesta-s3`.
 
-- Sube `/tmp/respuesta.txt` a `salida/ID/respuesta.txt` en el bucket.
+- Sube `/tmp/ID/respuesta.txt` a `salida/ID/respuesta.txt` en el bucket.
 - Verifica que el fichero se ha subido correctamente.
 
 ---
@@ -65,13 +87,19 @@ Usa el skill `guardar-respuesta-s3`.
 obtener-mensajes
       │
       ▼
+traducir (si el mensaje no está en español)
+      │
+      ▼
 extraer-datos
       │
       ▼
 medir-enfado
       │
       ▼
-confeccionar-respuesta
+confeccionar-respuesta (en el idioma original del cliente)
+      │
+      ▼
+traducir respuesta (si no está en el idioma original)
       │
       ▼
 guardar-respuesta-s3
@@ -90,7 +118,8 @@ Al terminar todos los pasos, genera un informe con:
 | Datos del cliente      | Tabla con los datos extraídos              |
 | Nivel de enfado        | `bajo` / `medio` / `alto`                  |
 | Respuesta generada     | Texto de la respuesta enviada              |
-| Ruta en S3             | Ruta donde se ha guardado la respuesta     |
+| Idioma del mensaje     | Idioma detectado en el mensaje original            |
+| Ruta en S3             | Ruta donde se ha guardado la respuesta             |
 | Errores producidos     | Lista de errores ocurridos (o "ninguno")   |
 
 ---
