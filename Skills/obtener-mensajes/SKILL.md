@@ -14,6 +14,8 @@ Siempre se te indicará qué caso tienes que atender (por ejemplo: «Atiende el 
 
 El bucket se construye a partir del nombre del alumno. Para obtenerlo ejecuta:
 
+La variable ALUMNO debes obtenerla del nombre del usuario de la cuenta donde se esta ejecutando el agente.
+
 ```bash
 $ ALUMNO=$(aws sts get-caller-identity --query Arn --output text | cut -d/ -f2)
 $ export B="curso-ia-agente-${ALUMNO}-820634527231"
