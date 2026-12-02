@@ -37,7 +37,8 @@ EOF
 ```
 
 2. Ejecuta el comando de invocación del modelo usando el cliente de aws, que tienes instalado en tu entorno.
-
+3.
+En el siguiente codigo basch antes de ejecutarlo tienes que saber si el modelo es el que esta ejecutando el agente, en caso de que sea diferente tienes que cambiar el codigo para que coincida con el modelo que tiene el agente asignado.
 ```bash
 $ aws bedrock-runtime invoke-model \
   --region us-east-1 \
