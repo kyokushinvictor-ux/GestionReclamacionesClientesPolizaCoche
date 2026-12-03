@@ -7,6 +7,7 @@ description:   Instrucciones para confeccionar la respuesta a una reclamación u
 
 Vas a usar **Amazon Bedrock** con el modelo **Amazon Nova Lite**.
 NO REDACTES LA RESPUESTA POR TU CUENTA!
+GUARDA SIEMPRE LA RESPUESTA EN EL IDIOMA EN EL QUE ESTABA ESCRITA LA RECLAMACIÓN.
 
 ## Antes de empezar
 
